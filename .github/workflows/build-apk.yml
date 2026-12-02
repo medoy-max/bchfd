@@ -3,6 +3,8 @@ name: Build APK and ZIP
 on:
   push:
     branches: [ "**" ]
+    paths-ignore:
+      - "downloads/**"
   workflow_dispatch:
 
 permissions:
@@ -15,11 +17,21 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up JDK 17
+      - name: Set up JDK 21
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "17"
+          java-version: "21"
+
+      - name: Set up Android SDK & Accept Licenses
+        uses: android-actions/setup-android@v3
+
+      - name: Accept all SDK licenses for auto-download
+        run: |
+          SDK_MANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          if [ -x "$SDK_MANAGER" ]; then
+            yes | "$SDK_MANAGER" --licenses > /dev/null 2>&1 || true
+          fi
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -36,20 +48,30 @@ jobs:
           fi
 
       - name: Build Debug APK
-        run: gradle assembleDebug
+        run: gradle assembleDebug --no-daemon
 
       - name: Prepare APK and ZIP files
         run: |
-          mkdir -p release-files
-          cp app/build/outputs/apk/debug/app-debug.apk release-files/marady-app.apk
-          zip -r release-files/marady-project.zip . -x ".git/*" ".gradle/*" "app/build/*" "release-files/*" "debug.keystore"
-          zip -j release-files/marady-apk-only.zip release-files/marady-app.apk
+          mkdir -p downloads
+          cp app/build/outputs/apk/debug/app-debug.apk downloads/marady-app.apk
+          zip -r downloads/marady-project.zip . -x ".git/*" ".gradle/*" "app/build/*" "downloads/*" "debug.keystore"
+          zip -j downloads/marady-apk-only.zip downloads/marady-app.apk
 
       - name: Upload Build Artifacts
         uses: actions/upload-artifact@v4
         with:
           name: marady-apk-and-zip
-          path: release-files/*
+          path: downloads/*
+
+      - name: Commit APK and ZIP into repository downloads folder
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -f downloads/marady-app.apk downloads/marady-project.zip downloads/marady-apk-only.zip
+          if ! git diff --cached --quiet; then
+            git commit -m "Build APK and ZIP [skip ci]"
+            git push || true
+          fi
 
       - name: Publish APK and ZIP to GitHub Releases
         env:
@@ -57,15 +79,15 @@ jobs:
         run: |
           if gh release view latest >/dev/null 2>&1; then
             gh release upload latest \
-              release-files/marady-app.apk \
-              release-files/marady-project.zip \
-              release-files/marady-apk-only.zip \
-              --clobber
+              downloads/marady-app.apk \
+              downloads/marady-project.zip \
+              downloads/marady-apk-only.zip \
+              --clobber || true
           else
             gh release create latest \
-              release-files/marady-app.apk \
-              release-files/marady-project.zip \
-              release-files/marady-apk-only.zip \
+              downloads/marady-app.apk \
+              downloads/marady-project.zip \
+              downloads/marady-apk-only.zip \
               --title "Marady - Latest Build (APK + ZIP)" \
-              --notes "Direct download for Marady APK and ZIP"
+              --notes "Direct download for Marady APK and ZIP" || true
           fi
