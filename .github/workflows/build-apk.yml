@@ -1,12 +1,15 @@
-name: Build Android APK
+name: Build APK and ZIP
 
 on:
   push:
     branches: [ "**" ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
-  build-apk:
+  build:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -35,8 +38,34 @@ jobs:
       - name: Build Debug APK
         run: gradle assembleDebug
 
-      - name: Upload APK Artifact
+      - name: Prepare APK and ZIP files
+        run: |
+          mkdir -p release-files
+          cp app/build/outputs/apk/debug/app-debug.apk release-files/marady-app.apk
+          zip -r release-files/marady-project.zip . -x ".git/*" ".gradle/*" "app/build/*" "release-files/*" "debug.keystore"
+          zip -j release-files/marady-apk-only.zip release-files/marady-app.apk
+
+      - name: Upload Build Artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: marady-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: marady-apk-and-zip
+          path: release-files/*
+
+      - name: Publish APK and ZIP to GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view latest >/dev/null 2>&1; then
+            gh release upload latest \
+              release-files/marady-app.apk \
+              release-files/marady-project.zip \
+              release-files/marady-apk-only.zip \
+              --clobber
+          else
+            gh release create latest \
+              release-files/marady-app.apk \
+              release-files/marady-project.zip \
+              release-files/marady-apk-only.zip \
+              --title "Marady - Latest Build (APK + ZIP)" \
+              --notes "Direct download for Marady APK and ZIP"
+          fi
