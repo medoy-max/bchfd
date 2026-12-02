@@ -1,0 +1,6 @@
+{
+  "name": "معرضي",
+  "description": "خزنة محلية آمنة لحفظ وتنظيم الصور والنصوص في أقسام متداخلة مع عارض صور وتكبير وأداة قلم للرسم والتعديل.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

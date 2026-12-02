@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">معرضي</string>
+    <string name="app_subtitle_safe">حفظ محلي آمن</string>
+    <string name="action_select">تحديد</string>
+    <string name="tab_photos">الصور</string>
+    <string name="tab_texts">النصوص</string>
+    <string name="search_placeholder">ابحث في هذا القسم…</string>
+    <string name="root_folder_name">العامة</string>
+    <string name="section_folders">الأقسام والأجزاء</string>
+    <string name="add_folder">+ قسم</string>
+    <string name="add_photos">+ إضافة صور</string>
+    <string name="add_text">+ إضافة نص</string>
+    <string name="select_all">الكل</string>
+    <string name="move_to">نقل إلى</string>
+    <string name="delete_action">حذف</string>
+    <string name="cancel_action">إلغاء</string>
+    <string name="save_action">حفظ</string>
+    <string name="close_action">إغلاق</string>
+    <string name="copy_action">نسخ</string>
+    <string name="move_action">نقل</string>
+    <string name="pen_action">قلم</string>
+    <string name="reset_zoom">عرض كامل</string>
+    <string name="clear_drawing">مسح</string>
+    <string name="pen_size_label">حجم القلم</string>
+    <string name="copy_photo_note">نسخ النص</string>
+    <string name="edit_photo_note">كتابة / تعديل نص</string>
+    <string name="empty_search">لا توجد نتائج مطابقة للبحث.</string>
+    <string name="empty_photos">هذا القسم فارغ.\nاضغط على إضافة صور لاستيراد الصور وحفظها محلياً.</string>
+    <string name="empty_texts">هذا القسم فارغ.\nاضغط على إضافة نص لكتابة وحفظ نصوصك هنا.</string>
+    <string name="importing_photos">جاري الحفظ المحلي…</string>
+</resources>
